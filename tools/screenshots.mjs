@@ -73,6 +73,7 @@ const SHOTS = [
   { file: "list-en-light.png", lang: "en", scheme: "light" },
   { file: "unknown-item-no-dark.png", lang: "no", scheme: "dark", dialog: "Jarlsberg 700 g", code: "7038010013966" },
   { file: "search-no-light.png", lang: "no", scheme: "light", search: "mel" },
+  { file: "history-no-light.png", lang: "no", scheme: "light", history: true },
 ];
 
 const browser = await chromium.launch({ channel: "chrome" });
@@ -95,6 +96,7 @@ try {
       await page.keyboard.type(s.dialog);
       await page.evaluate(() => window.scrollTo(0, 0));
     }
+    if (s.history) await page.click("#historyBtn");   // Lettmelk is on the list: ✓ instead of +
     if (s.search) {
       // Lettmelk is on the list, so it is hidden from the suggestions
       await page.click("#addInput");
