@@ -67,7 +67,7 @@
     border-top: 1px solid var(--pop-line); cursor: pointer; }
   .sug.active, .sug:active { background: var(--pop-active); }
   #list, #empty, #clearDone { transition: opacity .15s; }
-  body.suggesting #list, body.suggesting #empty, body.suggesting #clearDone { opacity: .3; }
+  body.suggesting #list, body.suggesting #empty, body.suggesting #clearDone, body.suggesting #appInfo { opacity: .3; }
   .sug-name { flex: 1; min-width: 0; }
   .sug-name small { display: block; color: var(--muted); font-size: 12px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -107,8 +107,35 @@
     border-top: 1px solid var(--line); text-transform: uppercase; letter-spacing: .05em; }
 
   #empty { text-align: center; color: var(--muted); margin: 48px 20px; }
-  #version { margin: 28px 0 0; text-align: center; color: var(--muted); font-size: 11px; opacity: .7; }
+  /* Small footer: version and the link to the history */
+  #appInfo { margin: 28px 0 0; text-align: center; }
+  #version { margin: 0; color: var(--muted); font-size: 11px; opacity: .7; }
   #version:empty { display: none; }
+  #historyBtn { background: none; border: 0; padding: 6px 12px; color: var(--muted); font-size: 12px;
+    text-decoration: underline; text-underline-offset: 2px; }
+
+  /* History panel: full screen over the list, like the scanner */
+  #history { position: fixed; inset: 0; z-index: 40; background: var(--bg); overflow-y: auto;
+    overscroll-behavior: contain; }
+  #history[hidden] { display: none; }
+  .hist-head { position: sticky; top: 0; z-index: 1; background: var(--bg);
+    padding: calc(env(safe-area-inset-top) + 14px) 18px 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .hist-head h2 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+  #historyDone { border: 1px solid var(--line); background: var(--card); border-radius: 999px;
+    padding: 8px 18px; font-weight: 700; }
+  .hist-body { padding: 0 14px calc(env(safe-area-inset-bottom) + 24px); max-width: 640px; margin: 0 auto; }
+  #historySearch { width: 100%; margin: 4px 0 14px; font: inherit; color: var(--text); background: var(--card);
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; outline: none; }
+  #historySearch:focus { border-color: var(--accent); }
+  #histList { list-style: none; margin: 0; padding: 0; background: var(--card);
+    border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
+  #histList:empty { display: none; }
+  .hist-add { flex: none; width: 40px; height: 40px; border-radius: 10px; border: 0; background: none;
+    font-size: 26px; line-height: 1; color: var(--accent); }
+  .hist-add:active { background: var(--line); }
+  .hist-on { flex: none; width: 40px; text-align: center; color: var(--accent); font-weight: 700; }
+  #histEmpty { text-align: center; color: var(--muted); margin: 40px 20px; }
   #clearDone[hidden] { display: none; }   /* display: block would otherwise override [hidden] */
   #clearDone { display: block; margin: 16px auto 0; background: none; border: 0;
     color: var(--danger); font-weight: 600; padding: 10px; }
@@ -180,6 +207,16 @@
   dialog menu { display: flex; justify-content: flex-end; gap: 8px; margin: 16px 0 0; padding: 0; }
   dialog menu button { border: 0; border-radius: 12px; padding: 10px 16px; font-weight: 600; background: var(--line); }
   dialog menu button[value="ok"] { background: var(--accent); color: var(--accent-ink); }
+  /* Extra actions when the dialog edits an item in the history */
+  #dlgExtra { display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin: 16px 0 0;
+    padding: 12px 0 0; border-top: 1px solid var(--line); }
+  #dlgExtra[hidden] { display: none; }
+  #dlgExtra button { border: 0; background: none; border-radius: 12px; padding: 9px 12px; font-weight: 600; }
+  #dlgExtra button[hidden] { display: none; }
+  #dlgReset { color: var(--accent); }
+  #dlgDelete { color: var(--danger); }
+  #dlgDelete.armed { background: var(--danger); color: #fff; }
+  #dlgDelete:disabled { color: var(--muted); font-weight: 400; font-size: 14px; cursor: default; }
 </style>
 </head>
 <body>
@@ -204,8 +241,24 @@
   <ul id="list"></ul>
   <p id="empty"><span data-i18n="empty1">Listen er tom.</span><br><span data-i18n="empty2">Skann en strekkode eller skriv inn en vare.</span></p>
   <button id="clearDone" hidden data-i18n="clearDone">Fjern avkryssede</button>
-  <p id="version"></p>
+  <div id="appInfo">
+    <p id="version"></p>
+    <button id="historyBtn" type="button" data-i18n="history">Historikk</button>
+  </div>
 </main>
+
+<section id="history" hidden aria-labelledby="historyTitle">
+  <div class="hist-head">
+    <h2 id="historyTitle">Historikk</h2>
+    <button id="historyDone" type="button" data-i18n="scanDone">Ferdig</button>
+  </div>
+  <div class="hist-body">
+    <input id="historySearch" type="search" placeholder="Søk i historikken…" autocomplete="off" enterkeyhint="search"
+           data-i18n-placeholder="historySearch" data-i18n-aria="historySearch" aria-label="Søk i historikken…">
+    <ul id="histList"></ul>
+    <p id="histEmpty" hidden></p>
+  </div>
+</section>
 
 <button id="scanBtn" class="fab" aria-label="Skann strekkode" data-i18n-aria="scanAria">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -248,6 +301,10 @@
       <button value="cancel" formnovalidate data-i18n="cancel">Avbryt</button>
       <button value="ok" data-i18n="save">Lagre</button>
     </menu>
+    <div id="dlgExtra" hidden>
+      <button id="dlgReset" value="reset" formnovalidate data-i18n="resetName">Bruk navnet fra Open Food Facts</button>
+      <button id="dlgDelete" type="button"></button>
+    </div>
   </form>
 </dialog>
 
@@ -331,6 +388,12 @@ const I18N = {
     noCamPermission: "Appen fikk ikke bruke kameraet", noCam: "Klarte ikke å starte kameraet",
     langAria: (to) => `Språk: norsk. Bytt til ${to}`,
     switchCam: "Bytt kamera", version: (v) => `Versjon ${v}`,
+    history: "Historikk", historyTitle: (n) => `Historikk (${n})`, historySearch: "Søk i historikken…",
+    historyEmpty: "Ingen skannede varer ennå.", historyNoHits: "Ingen treff",
+    onList: "På listen", addToList: (n) => `Legg på listen: ${n}`, editItem: "Endre vare",
+    resetName: "Bruk navnet fra Open Food Facts", deleteHistory: "Slett fra historikken",
+    deleteConfirm: "Trykk igjen for å slette", deleteBlocked: "Kan ikke slettes – varen er på listen",
+    deleted: (n) => `Slettet: ${n}`,
     cat: {
       frozen: "Frysevarer", cheese: "Ost", eggs: "Egg", dairy: "Meieri", meat: "Kjøtt", fish: "Fisk og sjømat",
       bread: "Brød og bakevarer", beverages: "Drikke", snacks: "Snacks og godteri", fruit: "Frukt og bær",
@@ -356,6 +419,12 @@ const I18N = {
     noCamPermission: "The app wasn’t allowed to use the camera", noCam: "Couldn’t start the camera",
     langAria: (to) => `Language: English. Switch to ${to}`,
     switchCam: "Switch camera", version: (v) => `Version ${v}`,
+    history: "History", historyTitle: (n) => `History (${n})`, historySearch: "Search history…",
+    historyEmpty: "No scanned items yet.", historyNoHits: "No matches",
+    onList: "On the list", addToList: (n) => `Add to list: ${n}`, editItem: "Edit item",
+    resetName: "Use the Open Food Facts name", deleteHistory: "Delete from history",
+    deleteConfirm: "Tap again to delete", deleteBlocked: "Can’t delete – the item is on the list",
+    deleted: (n) => `Deleted: ${n}`,
     cat: {
       frozen: "Frozen", cheese: "Cheese", eggs: "Eggs", dairy: "Dairy", meat: "Meat", fish: "Fish & seafood",
       bread: "Bread & bakery", beverages: "Drinks", snacks: "Snacks & sweets", fruit: "Fruit & berries",
@@ -387,6 +456,7 @@ function applyLanguage() {
   btn.setAttribute("aria-label", t("langAria", LANGS[nextLang()].name));
   btn.title = LANGS[state.lang].name;
   render();
+  renderHistory();
   showVersion();
 }
 
@@ -588,24 +658,39 @@ const SUGGEST_MIN = 2, SUGGEST_MAX = 6;
 const addInput = $("addInput"), suggestEl = $("suggest");
 let suggestions = [], activeSug = -1;
 
-function searchHistory(query) {
-  const q = query.trim().toLowerCase();
-  if (q.length < SUGGEST_MIN) return [];
+// Every item in the history, with the name shown for it and whether it would merge with an open item
+function historyEntries() {
   const codes = new Set([...Object.keys(state.codeMap), ...Object.keys(state.lookups)]);
-  const hits = [];
+  const entries = [];
   for (const code of codes) {
     const lookup = state.lookups[code] || null;
     const name = state.codeMap[code] || lookup?.[state.lang] || lookup?.no || lookup?.en;
-    if (!name || findOpenMatch(name, code)) continue;
-    const texts = [name, lookup?.no, lookup?.en].filter(Boolean).map((s) => s.toLowerCase());
-    // 0: the name starts with the query, 1: a word does, 2: it is somewhere in the name
-    const rank = texts.some((s) => s.startsWith(q)) ? 0
-      : texts.some((s) => s.split(/[\s,.\-–()]+/).some((w) => w.startsWith(q))) ? 1
-      : texts.some((s) => s.includes(q)) ? 2 : -1;
-    if (rank >= 0) hits.push({ code, name, lookup, rank });
+    if (name) entries.push({ code, name, lookup, onList: !!findOpenMatch(name, code) });
   }
+  return entries;
+}
+
+// 0: the name starts with the query, 1: a word does, 2: it is somewhere in the name, -1: no match.
+// Both languages are searched, so "milk" finds Norwegian names too.
+function matchRank(entry, q) {
+  const texts = [entry.name, entry.lookup?.no, entry.lookup?.en].filter(Boolean).map((s) => s.toLowerCase());
+  return texts.some((s) => s.startsWith(q)) ? 0
+    : texts.some((s) => s.split(/[\s,.\-–()]+/).some((w) => w.startsWith(q))) ? 1
+    : texts.some((s) => s.includes(q)) ? 2 : -1;
+}
+
+// All entries matching the query (all of them for an empty query), best match first, then alphabetical
+function filterHistory(entries, query) {
+  const q = query.trim().toLowerCase();
   const locale = state.lang === "no" ? "nb" : state.lang;
-  return hits.sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name, locale)).slice(0, SUGGEST_MAX);
+  return entries.map((e) => ({ ...e, rank: q ? matchRank(e, q) : 0 }))
+    .filter((e) => e.rank >= 0)
+    .sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name, locale));
+}
+
+function searchHistory(query) {
+  if (query.trim().length < SUGGEST_MIN) return [];
+  return filterHistory(historyEntries().filter((e) => !e.onList), query).slice(0, SUGGEST_MAX);
 }
 
 function renderSuggestions() {
@@ -701,8 +786,23 @@ function toast(msg, ms = 1800) {
 }
 
 /* ---------- Name dialog ---------- */
-function askName({ title, sub = "", value = "", image = null }) {
+function askName(opts) {
+  return openNameDialog(opts).then((r) => (r.action === "ok" ? r.value : null));
+}
+
+// The name dialog. With history options it also offers "use the Open Food Facts name" (reset) and
+// "delete from history" (delete: true, or "blocked" while the item is on the list).
+// Resolves { action: "ok" | "reset" | "delete" | "cancel", value }.
+let deleteArmTimer;
+function openNameDialog({ title, sub = "", value = "", image = null, reset = false, del = false }) {
   const dlg = $("nameDialog");
+  $("dlgExtra").hidden = !reset && !del;
+  $("dlgReset").hidden = !reset;
+  const delBtn = $("dlgDelete");
+  delBtn.hidden = !del;
+  delBtn.disabled = del === "blocked";
+  delBtn.classList.remove("armed");
+  delBtn.textContent = del === "blocked" ? t("deleteBlocked") : t("deleteHistory");
   $("dlgTitle").textContent = title;
   $("dlgSub").textContent = sub;
   $("dlgSub").hidden = !sub;
@@ -721,14 +821,130 @@ function askName({ title, sub = "", value = "", image = null }) {
   setTimeout(() => { input.focus(); input.select(); }, 50);
   return new Promise((resolve) => {
     dlg.addEventListener("close", () => {
+      clearTimeout(deleteArmTimer);
       const v = input.value.trim();
-      resolve(dlg.returnValue === "ok" && v ? v : null);
+      const action = dlg.returnValue === "ok" ? (v ? "ok" : "cancel") : (dlg.returnValue || "cancel");
+      resolve({ action, value: v });
     }, { once: true });
   });
 }
+
+// Delete takes two taps: the first arms the button for 3 s
+$("dlgDelete").addEventListener("click", () => {
+  const btn = $("dlgDelete");
+  if (btn.classList.contains("armed")) { $("nameDialog").close("delete"); return; }
+  btn.classList.add("armed");
+  btn.textContent = t("deleteConfirm");
+  clearTimeout(deleteArmTimer);
+  deleteArmTimer = setTimeout(() => {
+    btn.classList.remove("armed");
+    btn.textContent = t("deleteHistory");
+  }, 3000);
+});
 // Enter in the field saves
 $("dlgName").addEventListener("keydown", (e) => {
   if (e.key === "Enter") { e.preventDefault(); $("nameDialog").close("ok"); }
+});
+
+/* ---------- History panel: see, add, rename and delete previously scanned items ---------- */
+const histList = $("histList");
+
+function renderHistory() {
+  if ($("history").hidden) return;
+  const all = historyEntries();
+  const shown = filterHistory(all, $("historySearch").value);
+  $("historyTitle").textContent = t("historyTitle", all.length);
+  histList.replaceChildren(...shown.map((h) => {
+    const li = document.createElement("li");
+    li.className = "item";
+    li.dataset.code = h.code;
+    const name = document.createElement("button");
+    name.className = "name";
+    name.dataset.action = "edit";
+    name.textContent = keepUnits(h.name);
+    const s = document.createElement("small");
+    s.textContent = [categoryLabel(h.lookup?.category), h.onList ? t("onList") : h.code].filter(Boolean).join(" · ");
+    name.append(s);
+    let end;
+    if (h.onList) {
+      end = document.createElement("span");
+      end.className = "hist-on";
+      end.textContent = "✓";
+      end.setAttribute("aria-hidden", "true");
+    } else {
+      end = document.createElement("button");
+      end.className = "hist-add";
+      end.dataset.action = "add";
+      end.textContent = "+";
+      end.setAttribute("aria-label", t("addToList", h.name));
+    }
+    li.append(thumb(h.lookup), name, end);
+    return li;
+  }));
+  const empty = $("histEmpty");
+  empty.hidden = shown.length > 0;
+  empty.textContent = all.length ? t("historyNoHits") : t("historyEmpty");
+}
+
+function openHistory() {
+  $("historySearch").value = "";
+  $("history").hidden = false;
+  $("history").scrollTop = 0;
+  renderHistory();
+}
+
+function closeHistory() {
+  $("history").hidden = true;
+}
+
+// Renaming also renames the items on the list with the same barcode
+function renameBarcode(code, name) {
+  state.items.forEach((i) => { if (i.barcode === code) i.name = name; });
+}
+
+async function editHistoryItem(code) {
+  const lookup = state.lookups[code] || null;
+  const own = state.codeMap[code];
+  const offName = lookup?.[state.lang] || lookup?.no || lookup?.en;
+  const name = own || offName;
+  const r = await openNameDialog({
+    title: t("editItem"),
+    sub: [categoryLabel(lookup?.category), t("barcode", code)].filter(Boolean).join(" · "),
+    value: name,
+    image: lookup?.imageFull || lookup?.image,
+    reset: !!(own && offName && own !== offName),
+    // Deleting the lookup would take the image and category from the item on the list
+    del: state.items.some((i) => i.barcode === code) ? "blocked" : true,
+  });
+  if (r.action === "ok" && r.value !== name) {
+    state.codeMap[code] = r.value;
+    renameBarcode(code, r.value);
+  } else if (r.action === "reset") {
+    delete state.codeMap[code];
+    renameBarcode(code, offName);
+  } else if (r.action === "delete") {
+    delete state.codeMap[code];
+    delete state.lookups[code];
+    toast(t("deleted", name));
+  } else {
+    return;
+  }
+  save(); render(); renderHistory();
+}
+
+$("historyBtn").addEventListener("click", openHistory);
+$("historyDone").addEventListener("click", closeHistory);
+$("historySearch").addEventListener("input", renderHistory);
+histList.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-action]");
+  if (!btn) return;
+  const code = btn.closest(".item").dataset.code;
+  if (btn.dataset.action === "edit") { editHistoryItem(code); return; }
+  const entry = historyEntries().find((h) => h.code === code);
+  if (!entry) return;
+  const r = addItem(entry.name, code);   // addItem saves and renders the list
+  toast(r === "more" ? t("oneMore", entry.name) : t("added", entry.name));
+  renderHistory();
 });
 
 /* ---------- Product lookup (Open Food Facts) ---------- */

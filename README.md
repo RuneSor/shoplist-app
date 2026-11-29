@@ -14,6 +14,7 @@ Grensesnittet finnes på norsk (standard) og engelsk.
     <td><img src="screenshots/list-en-light.png" width="200" alt="Engelsk"></td>
     <td><img src="screenshots/unknown-item-no-dark.png" width="200" alt="Ukjent strekkode"></td>
     <td><img src="screenshots/search-no-light.png" width="200" alt="Søk i tidligere varer"></td>
+    <td><img src="screenshots/history-no-light.png" width="200" alt="Historikk"></td>
   </tr>
   <tr>
     <td align="center">Lys modus</td>
@@ -21,6 +22,7 @@ Grensesnittet finnes på norsk (standard) og engelsk.
     <td align="center">Engelsk</td>
     <td align="center">Ukjent strekkode</td>
     <td align="center">Søk i tidligere varer</td>
+    <td align="center">Historikk</td>
   </tr>
 </table>
 
@@ -45,6 +47,11 @@ Grensesnittet finnes på norsk (standard) og engelsk.
   Trykk på et treff for å legge det til med strekkode, bilde og kategori. Enter legger til det du har skrevet.
   Historikken er strekkodene i `barcodes_v1` og `lookups_v1`, så søket virker offline. Varer som er skrevet
   inn uten strekkode er ikke med.
+- «Historikk» nederst (under versjonsnummeret) åpner alle tidligere skannede varer, sortert alfabetisk og
+  med søkefelt. **+** legger varen på listen, og ✓ betyr at den alt er der. Trykk på en vare for å endre navnet
+  (varer med samme strekkode på listen får også det nye navnet), gå tilbake til navnet fra Open Food Facts, eller
+  slette den fra historikken (to trykk). Varer som ligger på listen kan ikke slettes, siden de da ville mistet
+  bilde og kategori. En slettet vare slås opp på nytt neste gang den skannes.
 - Ukjente strekkoder får et navn du skriver inn. Strekkoden og navnet huskes til neste gang.
 - Samme vare to ganger gir høyere antall. En skrevet «Melk» og en skannet «Melk» slås sammen, men
   to ulike strekkoder gjør aldri det.

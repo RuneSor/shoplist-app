@@ -14,6 +14,7 @@ The interface is available in Norwegian (default) and English.
     <td><img src="screenshots/list-en-light.png" width="200" alt="English"></td>
     <td><img src="screenshots/unknown-item-no-dark.png" width="200" alt="Unknown barcode"></td>
     <td><img src="screenshots/search-no-light.png" width="200" alt="Search previous items"></td>
+    <td><img src="screenshots/history-no-light.png" width="200" alt="History"></td>
   </tr>
   <tr>
     <td align="center">Light mode</td>
@@ -21,6 +22,7 @@ The interface is available in Norwegian (default) and English.
     <td align="center">English</td>
     <td align="center">Unknown barcode</td>
     <td align="center">Search previous items</td>
+    <td align="center">History</td>
   </tr>
 </table>
 
@@ -45,6 +47,11 @@ The interface is available in Norwegian (default) and English.
   list are hidden. Tap a match to add it with its barcode, image and category. Enter adds what you typed.
   The history is the barcodes in `barcodes_v1` and `lookups_v1`, so search works offline. Items typed in
   without a barcode are not included.
+- "History" at the bottom (under the version number) opens all previously scanned items, sorted
+  alphabetically and with a search field. **+** adds the item to the list, and ✓ means it is already there. Tap
+  an item to rename it (items on the list with the same barcode get the new name too), go back to the Open Food
+  Facts name, or delete it from the history (two taps). Items on the list can't be deleted, since they would lose
+  their image and category. A deleted item is looked up again the next time it is scanned.
 - Unknown barcodes get a name you type in. The barcode and name are remembered for next time.
 - Adding the same item twice increases the quantity. A typed "Milk" and a scanned "Milk" are merged,
   but two different barcodes never are.
